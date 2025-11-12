@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora do 4º Semestre</title>
+    <style>
+        /* Importa a fonte Inter do Google Fonts */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        /* --- Variáveis de Cor (Tema Dark) --- */
+        :root {
+            --cor-fundo: #1E1E1E;
+            --cor-container: #2D2D2D;
+            --cor-input-bg: #3c3c3c;
+            --cor-texto-principal: #EAEAEA;
+            --cor-texto-secundario: #B0B0B0;
+            --cor-primaria: #00C853; /* Verde mais vibrante */
+            --cor-secundaria: #E91E63; /* Rosa */
+            --cor-borda: #4A4A4A;
+            --sombra-principal: rgba(0, 0, 0, 0.4);
+            --sombra-verde-focus: rgba(0, 200, 83, 0.4);
+        }
+
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            background: linear-gradient(to right, #1a2a22 50%, #2a1a22 50%); /* Verde escuro | Rosa escuro */
+            color: var(--cor-input-texto);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* --- Imagens dos Cantos --- */
+        .corner-image {
+            position: fixed;
+            width: 150px;
+            height: auto;
+            z-index: 10;
+            opacity: 0.8;
+        }
+
+        .top-left {
+            top: 20px;
+            left: 20px;
+        }
+
+        .top-right {
+            top: 20px;
+            right: 20px;
+        }
+
+        /* --- Container Principal da Calculadora --- */
+        .calculator-container {
+            background: var(--cor-container);
+            border: 1px solid var(--cor-borda);
+            border-radius: 12px;
+            padding: 30px 40px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px var(--sombra-principal);
+            z-index: 5;
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        /* --- Títulos --- */
+        h1 {
+            color: var(--cor-texto-principal);
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: var(--cor-texto-secundario);
+            text-align: center;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+        }
+
+        /* --- Formulário de Notas --- */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 1em;
+            color: var(--cor-primaria); /* Detalhe verde */
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input[type="number"] {
+            background: var(--cor-input-bg);
+            border: 1px solid var(--cor-borda);
+            border-radius: 8px;
+            color: var(--cor-texto-principal);
+            font-size: 1.1em;
+            padding: 12px 15px;
+            font-family: 'Inter', Arial, sans-serif;
+            width: 90%; /* Ajustado para evitar overflow no grid */
+            box-sizing: border-box; /* Inclui padding na largura */
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--cor-primaria);
+            box-shadow: 0 0 0 3px var(--sombra-verde-focus);
+        }
+
+        /* --- Botão --- */
+        button {
+            background: var(--cor-primaria);
+            color: #000000; /* Texto preto para melhor contraste no verde */
+            border: none;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: 700; /* Mais destacado */
+            font-family: 'Inter', Arial, sans-serif;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 30px;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+        }
+
+        button:hover {
+            background-color: #00e676; /* Verde mais claro no hover */
+        }
+
+        button:active {
+            transform: scale(0.98); /* Efeito de clique */
+        }
+
+        /* --- Área de Resultado --- */
+        #result {
+            margin-top: 30px;
+            text-align: center;
+            border-top: 1px solid var(--cor-borda);
+            padding-top: 25px;
+        }
+
+        #finalGrade {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--cor-primaria);
+            margin: 10px 0;
+        }
+
+        #gradeMessage {
+            font-size: 1.2em;
+            color: var(--cor-secundaria);
+            font-weight: 600;
+            margin: 20px 0;
+            min-height: 40px; 
+        }
+
+        #sealImage {
+            width: 200px;
+            height: auto;
+            margin-top: 15px;
+            border-radius: 10px;
+            display: none; /* Oculto por padrão */
+        }
+        
+        /* --- Responsividade --- */
+        @media (max-width: 700px) {
+            body {
+                padding: 10px;
+            }
+            
+            .calculator-container {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr; /* Coluna única em telas menores */
+            }
+            
+            .corner-image {
+                width: 80px; /* Diminui imagens */
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            input[type="number"] {
+                width: 100%; /* Ocupa toda a largura no mobile */
+            }
+        }
+    </style>
+</head>
+<body onload="loadGrades()">
+
+    <img src="https://i.postimg.cc/L6kK8jYw/71a-Uag9Eq1L-AC-UF894-1000-QL80-removebg-preview.png" alt="Max Steel" class="corner-image top-left">
+    <img src="https://i.postimg.cc/HsgRRjv1/images-35-removebg-preview.png" alt="Winx" class="corner-image top-right">
+
+    <div class="calculator-container">
+        <h1>CALCULADORA DO 4º SEMESTRE</h1>
+        <h2 class="subtitle">Aqui você descobre se vai ascender ao clínico ou eternizar no básico.</h2>
+
+        <form id="gradeForm" onsubmit="event.preventDefault(); calculateGrade();">
+            <div class="form-grid">
+                
+                <div class="input-group">
+                    <label for="formativa">Formativa (0-10)</label>
+                    <input type="number" id="formativa" min="0" max="10" step="0.1" placeholder="0.0">
+                </div>
+
+                <div class="input-group">
+                    <label for="cog1">Cognitiva 1 (0-10)</label>
+                    <input type="number" id="cog1" min="0" max="10" step="0.1" placeholder="0.0">
+                </div>
+
+                <div class="input-group">
+                    <label for="cog2">Cognitiva 2 (0-10)</label>
+                    <input type="number" id="cog2" min="0" max="10" step="0.1" placeholder="0.0">
+                </div>
+
+                <div class="input-group">
+                    <label for="micro1">Micro 1 (0-10)</label>
+                    <input type="number" id="micro1" min="0" max="10" step="0.1" placeholder="0.0">
+                </div>
+
+                <div class="input-group">
+                    <label for="micro2">Micro 2 (0-10)</label>
+                    <input type="number" id="micro2" min="0" max="10" step="0.1" placeholder="0.0">
+                </div>
+
+                <div class="input-group">
+                    <label for="pato_trab">Pato - Trabalho (0-10)</label>
+                    <input type="number" id="pato_trab" min="0" max="10" step="0.1" placeholder="0.0">
+                </div>
+
+                <div class="input-group">
+                    <label for="pato_prova">Pato - Prova (0-10)</label>
+                    <input type="number" id="pato_prova" min="0" max="10" step="0.1" placeholder="0.0">
+                </div>
+
+            </div>
+
+            <button type="submit">DESCUBRA O SEU DESTINO</button>
+        </form>
+
+        <div id="result">
+            <h3 id="finalGrade"></h3>
+            <p id="gradeMessage"></p>
+            <img id="sealImage" src="" alt="Selo de Resultado">
+        </div>
+
+    </div>
+
+    <script>
+        // URLs das imagens
+        const seloAprovacao = "https://i.postimg.cc/yxdBZxq4/Imagem-do-Whats-App-de-2025-08-20-a-s-12-24-08-4c0109cf-removebg-preview.png";
+        const seloReprovacao = "https://i.postimg.cc/1Rj1d9hX/Imagem-do-Whats-App-de-2025-08-20-a-s-12-24-26-46adb608-removebg-preview.png";
+        
+        // Nomes dos campos para o localStorage
+        const fields = ['formativa', 'cog1', 'cog2', 'micro1', 'micro2', 'pato_trab', 'pato_prova'];
+
+        function calculateGrade() {
+            let notas = {};
+            
+            // 1. Pegar os valores dos inputs (notas de 0-10 dos professores)
+            const formativa = parseFloat(document.getElementById('formativa').value) || 0;
+            const cog1 = parseFloat(document.getElementById('cog1').value) || 0;
+            const cog2 = parseFloat(document.getElementById('cog2').value) || 0;
+            const micro1 = parseFloat(document.getElementById('micro1').value) || 0;
+            const micro2 = parseFloat(document.getElementById('micro2').value) || 0;
+            const pato_trab_input = parseFloat(document.getElementById('pato_trab').value) || 0;
+            const pato_prova_input = parseFloat(document.getElementById('pato_prova').value) || 0;
+
+            // Salva no objeto para o localStorage
+            // Salvamos os valores brutos que o usuário digitou (0-10)
+            notas = { formativa, cog1, cog2, micro1, micro2, pato_trab: pato_trab_input, pato_prova: pato_prova_input };
+
+            // 2. Calcular os pontos de cada componente, considerando seus pesos e as notas de 0-10
+            const pontosForm = formativa * 1.4;
+            const pontosCog1 = cog1 * 2.8;
+            const pontosCog2 = cog2 * 2.8;
+            const pontosMicro1 = micro1 * 0.75;
+            const pontosMicro2 = micro2 * 0.75;
+            
+            // Cálculo da nota de Patologia na escala de 0 a 10
+            // Trabalho contribui com 2.5/10 da nota total de Patologia (0-10)
+            // Prova contribui com 7.5/10 da nota total de Patologia (0-10)
+            const notaPatoCalculada = (pato_trab_input / 10 * 2.5) + (pato_prova_input / 10 * 7.5);
+            
+            // Agora, essa nota de Patologia (0-10) é multiplicada pelo seu peso final de 1.5
+            const pontosPato = notaPatoCalculada * 1.5;
+
+            // 3. Calcular o total de pontos e o total dos pesos
+            const totalPontos = pontosForm + pontosCog1 + pontosCog2 + pontosMicro1 + pontosMicro2 + pontosPato;
+            const totalPesos = 1.4 + 2.8 + 2.8 + 0.75 + 0.75 + 1.5; // Soma total dos pesos = 10
+
+            // 4. Calcular a nota final na escala de 0 a 10
+            const finalGrade = totalPontos / totalPesos;
+
+            // 5. Definir a mensagem e o selo
+            let message = "";
+            let sealSrc = "";
+            const sealElement = document.getElementById('sealImage');
+
+            if (finalGrade < 6) {
+                message = "FINALMENTE SUA INSIGNIFICÂNCIA ENCONTROU O LUGAR QUE MERECIA, ESTUDE MAIS SEMESTRE QUE VEM";
+                sealSrc = seloReprovacao;
+            } else if (finalGrade >= 6 && finalGrade <= 6.5) {
+                message = "PASSOU COM TANTA PRESSÃO QUE O ESFÍNCTER ANAL ATÉ PERDEU O TÔNUS, CERTEZA QUE VAI MEXER COM MEDICINA INTEGRATIVA.";
+                sealSrc = seloAprovacao;
+            } else if (finalGrade >= 6.6 && finalGrade <= 6.9) {
+                message = "SUA NOTA É TÃO MEDÍOCRE QUANTO VOCÊ, NINGUÉM VAI LEMBRAR SEU NOME NO CLÍNICO.";
+                sealSrc = seloAprovacao;
+            } else if (finalGrade >= 7 && finalGrade <= 7.9) {
+                message = "Nem ruim o bastante pra ser lembrado, nem bom o suficiente pra ser elogiado. PREPARA PRA GASTAR UMA GRANA COM MEDCURSO.";
+                sealSrc = seloAprovacao;
+            } else if (finalGrade >= 8 && finalGrade <= 8.9) {
+                message = "Nota de quem não vai gastar com o MedCof — já pode ir no martelinho para desamassar essa lataria..";
+                sealSrc = seloAprovacao;
+            } else { // 9 ou mais
+                message = "9 NO QUARTO PERÍODO? CARIMBA ESSE R1 CHEFIA, OS INFERIORES ESTARÃO AFERINDO PRESSÃO NA UBS.";
+                sealSrc = seloAprovacao;
+            }
+
+            // 6. Exibir os resultados
+            document.getElementById('finalGrade').innerText = `Sua Nota Final: ${finalGrade.toFixed(2)}`;
+            document.getElementById('gradeMessage').innerText = message;
+            
+            sealElement.src = sealSrc;
+            sealElement.style.display = 'block'; // Mostra a imagem
+
+            // 7. Salvar no localStorage
+            try {
+                localStorage.setItem('notasSemestre4', JSON.stringify(notas));
+            } catch (e) {
+                console.error("Não foi possível salvar as notas:", e);
+            }
+        }
+
+        // Função para carregar as notas do localStorage quando a página abre
+        function loadGrades() {
+            const notasSalvas = localStorage.getItem('notasSemestre4');
+            if (notasSalvas) {
+                try {
+                    const notas = JSON.parse(notasSalvas);
+                    fields.forEach(field => {
+                        if (notas[field] !== undefined) {
+                            document.getElementById(field).value = notas[field];
+                        }
+                    });
+                } catch (e) {
+                    console.error("Não foi possível carregar as notas:", e);
+                    localStorage.removeItem('notasSemestre4'); // Limpa dados corrompidos
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>
